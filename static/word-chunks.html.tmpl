@@ -1,0 +1,86 @@
+{{ define "head" }}
+<div style="display: flex; align-items: flex-end;">
+  <div style="flex: 1;">
+    <b style="color: blue; font-size: 150%">{{ .Word }}</b>
+  </div>
+
+  <div style="text-align: right;">
+    <div>
+      <b style="color: gray; font-size: 80%">{{ .AdapterName }}</b>
+      <b style="color: gray; font-size: 80%">({{ .Model }})</b>
+    </div>
+    <span style="color: gray; font-size: 70%" data-gdllm-meta></span>
+  </div>
+</div>
+<hr color="blue" noshade="" />
+
+<font color="blue" size="+1">{{ .Pronunciation.Syllables }}</font>
+/ <font face="Kingsoft Phonetic Plain, Tahoma" color="red">{{ .Pronunciation.Phonetic }}</font><font color="black">;</font><font face="Kingsoft Phonetic Plain, Tahoma" color="red"> {{ .Pronunciation.Alternative }}</font> /
+<br />
+<font color="red">◙</font><b style="color: darkred">{{ .PartOfSpeech }}</b><i style="color: darkgreen"> {{ .GrammaticalInfo }} </i>
+<br />
+{{ end }}
+
+{{ define "definition" }}
+<b>{{ .Index }}. </b><font>{{ .Definition.English }}</font><br />
+<font color="#ff5000">• {{ .Definition.Chinese }}</font><br />
+{{ if .Definition.Synonym }}
+<span style="color: red; margin-left: 5">【SYN】</span><b> <a href="gdlookup://localhost/{{ .Definition.Synonym }}">{{ .Definition.Synonym }}</a> </b><br />
+{{ end }}
+{{ range $example := .Definition.Examples }}
+<font color="#0044ff">&nbsp;»{{ $example.English }}</font><br />
+<font style="color: #039; font-size: 90%">&nbsp;&nbsp;{{ $example.Chinese }}</font><br />
+{{ end }}
+{{ end }}
+
+{{ define "idiom" }}
+<b>{{ .Index }}. </b><b style="color: blue">{{ .Idiom.Phrase }}</b>,
+<font><i style="color: darkgreen"> {{ if .Idiom.Style }}{{ .Idiom.Style }} {{ end }}</i>{{ .Idiom.English }}</font><br />
+<font color="#ff5000">• {{ .Idiom.Chinese }}</font><br />
+{{ range $example := .Idiom.Examples }}
+<font color="#0044ff">&nbsp;»{{ $example.English }}</font><br />
+<font style="color: #039; font-size: 90%">&nbsp;&nbsp;{{ $example.Chinese }}</font><br />
+{{ end }}
+{{ end }}
+
+{{ define "altHead" }}
+<hr color="blue" noshade="" />
+<font color="blue" size="+1">{{ .Word }}</font> <br />
+<font color="red">◙</font><b style="color: darkred">{{ .PartOfSpeech }}</b><i style="color: darkgreen"> {{ .GrammaticalInfo }} </i><br />
+{{ end }}
+
+{{ define "altDefinition" }}
+<b>{{ .Index }}. </b><font>{{ .Definition.English }}</font><br />
+<font color="#ff5000">• {{ .Definition.Chinese }}</font><br />
+{{ range $example := .Definition.Examples }}
+<font color="#0044ff">&nbsp;»{{ $example.English }}</font><br />
+<font style="color: #039; font-size: 90%">&nbsp;&nbsp;{{ $example.Chinese }}</font><br />
+{{ end }}
+{{ end }}
+
+{{ define "related" }}
+<hr color="blue" noshade="" />
+<font color="red">♦</font><font color="blue"><b>{{ .Word }}</b></font>
+<font color="darkred">{{ .PartOfSpeech }}</font><i style="color: darkgreen"> {{ .GrammaticalInfo }} </i>
+{{ end }}
+
+{{ define "sentenceHead" }}
+<div style="display: flex; align-items: flex-end;">
+  <div style="flex: 1;">
+    <b style="color: blue; font-size: 150%">Sentence Translation</b>
+  </div>
+
+  <div style="text-align: right;">
+    <div>
+      <b style="color: gray; font-size: 80%">{{ .AdapterName }}</b>
+      <b style="color: gray; font-size: 80%">({{ .Model }})</b>
+    </div>
+    <span style="color: gray; font-size: 70%" data-gdllm-meta></span>
+  </div>
+</div>
+<hr color="blue" noshade="" />
+
+<b style="color: black; font-size: 100%">{{ .Sentence }}</b>
+<br />
+<span style="color: gray; font-size: 100%" data-gdllm-translation></span>
+{{ end }}

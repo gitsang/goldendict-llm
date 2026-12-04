@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ type Config struct {
 	Adapter  string
 	Adapters map[string]AdapterConfig
 	Timeout  string `default:"30s"`
+	Stream   bool   `default:"true"`
 }
 
 var rootCmd = &cobra.Command{
@@ -26,6 +28,12 @@ var rootCmd = &cobra.Command{
 var rootFlags = struct {
 	ConfigPaths []string
 	UserInput   string
+	NoStream    bool
+}{}
+
+var serveFlags = struct {
+	Token    string
+	PortFile string
 }{}
 
 var cfger *configer.Configer
@@ -37,7 +45,23 @@ func joinArgs(args []string) string {
 func init() {
 	rootCmd.PersistentFlags().StringSliceVarP(&rootFlags.ConfigPaths, "config", "c", nil, "config file path")
 	rootCmd.PersistentFlags().StringVarP(&rootFlags.UserInput, "content", "m", "", "user input content")
+	rootCmd.PersistentFlags().BoolVar(&rootFlags.NoStream, "no-stream", false, "disable streaming output")
+	rootCmd.PersistentFlags().StringVar(&serveFlags.Token, "serve-token", "", "internal: one-shot access token")
+	rootCmd.PersistentFlags().StringVar(&serveFlags.PortFile, "serve-port-file", "", "internal: file to publish the listening port")
+	_ = rootCmd.PersistentFlags().MarkHidden("serve-token")
+	_ = rootCmd.PersistentFlags().MarkHidden("serve-port-file")
 	rootCmd.Run = func(cmd *cobra.Command, args []string) {
+		if serveFlags.Token != "" {
+			if err := runServe(serveOptions{
+				content:     rootFlags.UserInput,
+				configPaths: rootFlags.ConfigPaths,
+				token:       serveFlags.Token,
+				portFile:    serveFlags.PortFile,
+			}); err != nil {
+				panic(err)
+			}
+			return
+		}
 		if len(args) > 0 {
 			rootFlags.UserInput = joinArgs(args)
 		}
@@ -63,6 +87,19 @@ func run() {
 	err := cfger.Load(&c, rootFlags.ConfigPaths...)
 	if err != nil {
 		panic(err)
+	}
+
+	if c.Stream && !rootFlags.NoStream {
+		spawned, spawnErr := spawnStreamServer(rootFlags.UserInput, rootFlags.ConfigPaths)
+		if spawnErr == nil {
+			var shell string
+			shell, spawnErr = RenderStreamShellToString(spawned.rootID, spawned.baseURL, spawned.token)
+			if spawnErr == nil {
+				fmt.Print(shell)
+				return
+			}
+		}
+		fmt.Fprintf(os.Stderr, "streaming unavailable, falling back to blocking output: %v\n", spawnErr)
 	}
 
 	// adapter

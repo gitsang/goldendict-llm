@@ -1,0 +1,78 @@
+<div class="llm" lang="" style="display: inline" id="llm">
+  <div class="mdict" id="{{ .RootID }}" data-gdllm-events="{{ .EventsURL }}"><span data-gdllm-loading style="color: gray; font-size: 80%">加载中…</span></div>
+</div>
+<script>
+(function () {
+  var rootId = '{{ .RootID }}';
+  var root = document.getElementById(rootId);
+  if (!root) { return; }
+  var url = root.getAttribute('data-gdllm-events');
+  var controller = new AbortController();
+  var started = false;
+
+  function clearLoading() {
+    if (started) { return; }
+    started = true;
+    var loading = root.querySelector('[data-gdllm-loading]');
+    if (loading) { loading.remove(); }
+  }
+
+  function setMeta(value) {
+    var meta = root.querySelector('[data-gdllm-meta]');
+    if (meta) { meta.textContent = value; }
+  }
+
+  function fail(message) {
+    clearLoading();
+    var box = document.createElement('div');
+    box.style.color = '#cf222e';
+    box.style.fontSize = '80%';
+    box.textContent = message;
+    root.appendChild(box);
+  }
+
+  function apply(event) {
+    if (event.html) {
+      clearLoading();
+      var target = event.target ? root.querySelector('[data-gdllm-' + event.target + ']') : root;
+      if (target) { target.insertAdjacentHTML('beforeend', event.html); }
+    }
+    if (event.meta) { setMeta(event.meta); }
+    if (event.error) { fail(event.error); }
+    if (event.done) { controller.abort(); }
+  }
+
+  fetch(url, { signal: controller.signal }).then(function (response) {
+    if (!response.ok) { throw new Error('HTTP ' + response.status); }
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+
+    function pump() {
+      return reader.read().then(function (result) {
+        if (result.done) { return; }
+        if (!document.getElementById(rootId)) { controller.abort(); return; }
+        buffer += decoder.decode(result.value, { stream: true });
+        var index;
+        while ((index = buffer.indexOf('\n\n')) >= 0) {
+          var frame = buffer.slice(0, index);
+          buffer = buffer.slice(index + 2);
+          var lines = frame.split('\n');
+          for (var i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf('data:') !== 0) { continue; }
+            var payload = lines[i].slice(5).trim();
+            if (!payload) { continue; }
+            try { apply(JSON.parse(payload)); } catch (parseError) { }
+          }
+        }
+        return pump();
+      });
+    }
+
+    return pump();
+  }).catch(function (error) {
+    if (error && error.name === 'AbortError') { return; }
+    fail(String(error && error.message ? error.message : error));
+  });
+})();
+</script>
