@@ -57,3 +57,22 @@ stream: false
 - 首字延迟仍由模型的 time-to-first-token 决定，流式只是让后续内容逐块补齐，不会缩短模型本身的思考时间。
 - 词条流式依赖模型按分块 JSON 协议输出；若模型未遵守，会自动回退为整份 JSON 渲染，不会空白。
 - 仅支持 Windows 与类 Unix 桌面环境；本地服务只监听 `127.0.0.1`，并带一次性访问令牌。
+
+## 3. 关闭模型思考（reasoning_effort）
+
+思考型模型会先输出几十秒的思考内容再吐正文，在查词场景下表现为长时间「卡住」。若上游支持，可按 adapter 关闭：
+
+```yaml
+adapters:
+  my-gateway:
+    url: "https://your-gateway.example.com/v1/chat/completions"
+    token: "your-api-key-here"
+    model: "your-reasoning-model"
+    reasoning_effort: "none"
+```
+
+取值原样透传给上游，常见为 `none` / `minimal` / `low` / `medium` / `high`。**留空则不发送该参数**。
+
+之所以做成 per-adapter 而非全局默认：并非所有上游都认这个参数，部分服务对未知参数直接返回 400。请只在对支持的网关上设置。
+
+实测某网关的 `deepseek-flash`：设置 `none` 后思考分片从 817 帧降到 0，首个正文 **9.03s → 1.29s**，总耗时 **11.32s → 3.31s**，输出结构完整性不变。同一网关上 `enable_thinking: false`、`thinking: {type: disabled}` 等写法均无效，只有 `reasoning_effort` 生效——具体以你的上游为准。

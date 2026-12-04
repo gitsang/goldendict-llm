@@ -5,3 +5,12 @@ adapters:
     url: "https://api.openai.com/v1/chat/completions"
     token: "your-api-key-here"
     model: "gpt-4o-mini"
+
+  # Reasoning models think for tens of seconds before the first content
+  # token. Set reasoning_effort to "none" on upstreams that accept it.
+  # Leave it unset for upstreams that reject unknown parameters.
+  reasoning-example:
+    url: "https://your-gateway.example.com/v1/chat/completions"
+    token: "your-api-key-here"
+    model: "your-reasoning-model"
+    reasoning_effort: "none"

@@ -23,6 +23,11 @@ type AdapterConfig struct {
 	URL   string
 	Token string
 	Model string
+
+	// ReasoningEffort is forwarded as-is. Reasoning models otherwise spend
+	// tens of seconds thinking before the first content token, which looks
+	// like a stall in a dictionary lookup. Only some upstreams accept it.
+	ReasoningEffort string `mapstructure:"reasoning_effort"`
 }
 
 // Translator handles translation requests with caching
@@ -131,7 +136,16 @@ func (t *Translator) TranslateSentense(sentence string) (string, error) {
 	return renderedContent, nil
 }
 
+// applyAdapterDefaults fills transport-level options shared by the blocking
+// and streaming paths.
+func (t *Translator) applyAdapterDefaults(reqBody *Request) {
+	if t.adapter.ReasoningEffort != "" {
+		reqBody.ReasoningEffort = t.adapter.ReasoningEffort
+	}
+}
+
 func (t *Translator) request(reqBody Request) (string, error) {
+	t.applyAdapterDefaults(&reqBody)
 	reqBodyBytes, err := json.Marshal(reqBody)
 	if err != nil {
 		return "", fmt.Errorf("json marshal failed: %v", err)

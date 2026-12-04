@@ -57,3 +57,22 @@ This restores the original blocking output, identical to previous versions.
 - Time to first token is still determined by the model. Streaming only delivers the remaining content progressively; it does not shorten the model's own latency.
 - Word streaming relies on the model following the chunked JSON protocol. If it does not, rendering falls back to a single JSON document instead of showing nothing.
 - The local server listens on `127.0.0.1` only and requires a one-shot access token.
+
+## 3. Disabling Model Reasoning (reasoning_effort)
+
+Reasoning models emit tens of seconds of thinking before the first content token, which looks like a stall during a lookup. If your upstream supports it, disable it per adapter:
+
+```yaml
+adapters:
+  my-gateway:
+    url: "https://your-gateway.example.com/v1/chat/completions"
+    token: "your-api-key-here"
+    model: "your-reasoning-model"
+    reasoning_effort: "none"
+```
+
+The value is forwarded verbatim; common values are `none` / `minimal` / `low` / `medium` / `high`. **Leave it unset to omit the parameter entirely.**
+
+This is per-adapter rather than a global default because not every upstream accepts the parameter, and some return 400 for unknown fields. Set it only on gateways you have verified.
+
+Measured against one gateway serving `deepseek-flash`: with `none`, reasoning frames dropped from 817 to 0, time to first content went from **9.03s to 1.29s**, and total time from **11.32s to 3.31s**, with the output structure unchanged. On that same gateway `enable_thinking: false` and `thinking: {type: disabled}` had no effect — only `reasoning_effort` worked. Verify against your own upstream.

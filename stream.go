@@ -28,6 +28,7 @@ type StreamResponse struct {
 // streamRequest issues a streaming chat completion and calls onDelta for every
 // content fragment. It returns once the upstream stream is finished.
 func (t *Translator) streamRequest(reqBody Request, onDelta func(string) error) error {
+	t.applyAdapterDefaults(&reqBody)
 	reqBody.Stream = true
 	reqBodyBytes, err := json.Marshal(reqBody)
 	if err != nil {
