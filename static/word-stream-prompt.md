@@ -24,7 +24,7 @@ Your reply is a **stream of independent JSON objects**, not a single JSON docume
 ## Object Shapes
 
 ```
-{"Type":"head","Word":"abandon","Pronunciation":{"Syllables":"a∙ban∙don¹","Phonetic":"E5bAndEn","Alternative":"E5bAndEn"},"PartOfSpeech":"verb","GrammaticalInfo":"[T]"}
+{"Type":"head","Word":"abandon","Pronunciation":{"Syllables":"a∙ban∙don¹","Phonetic":"əˈbændən","Alternative":"əˈbændən"},"PartOfSpeech":"verb","GrammaticalInfo":"[T]"}
 {"Type":"definition","English":"to leave someone, especially someone you are responsible for","Chinese":"抛弃，遗弃〔某人〕","Synonym":"","Examples":[{"English":"How could she abandon her own child?","Chinese":"她怎么能抛弃自己的孩子？"}]}
 {"Type":"definition","English":"to go away from a place, vehicle etc permanently","Chinese":"离弃，逃离〔某地方或交通工具等〕","Synonym":"leave","Examples":[{"English":"We had to abandon the car and walk the rest of the way.","Chinese":"我们只好弃车，走完剩下的路。"}]}
 {"Type":"idiom","Phrase":"abandon yourself to sth","Style":"[literary]","English":"to feel an emotion so strongly that you let it control you completely","Chinese":"沉湎于; 放纵〔感情〕","Examples":[{"English":"She abandoned herself to grief.","Chinese":"她陷入悲痛之中，不能自拔。"}]}
@@ -36,7 +36,7 @@ Your reply is a **stream of independent JSON objects**, not a single JSON docume
 
 ## Field Notes
 
-- `head`: exactly one, always first. `Pronunciation.Phonetic` uses the Kingsoft phonetic alphabet.
+- `head`: exactly one, always first. `Pronunciation.Phonetic` and `Pronunciation.Alternative` must be standard Unicode IPA (e.g. `əˈbændən`), British and American respectively. Never use ASCII placeholder alphabets such as the Kingsoft phonetic alphabet (`E5bAndEn`).
 - `definition`: one per distinct sense, ordered by frequency of use. `Synonym` is an optional single word, otherwise `""`.
 - `idiom`: fixed phrases and collocations only. `Style` is a register label such as `[literary]`, `[informal]`, otherwise `""`.
 - `altHead` / `altDefinition`: a homograph with a different part of speech, e.g. `abandon²` as a noun. Omit entirely when there is none.

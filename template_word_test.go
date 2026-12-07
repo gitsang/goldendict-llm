@@ -32,8 +32,8 @@ func GetSampleWordEntry() *WordEntry {
 		Word: "abandon",
 		Pronunciation: Pronunciation{
 			Syllables:   "a∙ban∙don¹",
-			Phonetic:    "E5bAndEn",
-			Alternative: "E5bAndEn",
+			Phonetic:    "əˈbændən",
+			Alternative: "əˈbændən",
 		},
 		PartOfSpeech:    "verb",
 		GrammaticalInfo: "[T]",
