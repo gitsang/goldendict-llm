@@ -4,7 +4,7 @@
 
 GoldenDict external program written in Golang for translating with LLM API.
 
-![preview.png](./resources/preview.png)
+![preview](./resources/preview.gif)
 
 ## 1. Usage
 
