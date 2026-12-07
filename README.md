@@ -14,21 +14,25 @@ Download `goldendict-llm.exe` from [Release](https://github.com/gitsang/goldendi
 
 ### 1.2 Write Configuration File
 
-You can define different Adapters to quickly switch by modifying the `adapter` field.
+You can define several providers and switch by editing the `model` field. Its format is `provider/model-name`, split on the **first slash only**, so model names may themselves contain slashes.
 
 ```yaml
-adapter: siliconflow
+model: siliconflow/Qwen/Qwen2.5-7B-Instruct
 
-adapters:
+providers:
   openai:
     url: "https://api.openai.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "gpt-3.5-turbo"
+    models:
+      - "gpt-3.5-turbo"
   siliconflow:
     url: "https://api.siliconflow.cn/v1/chat/completions"
     token: "your-api-key-here"
-    model: "Qwen/Qwen2.5-7B-Instruct"
+    models:
+      - "Qwen/Qwen2.5-7B-Instruct"
 ```
+
+`models` records which models a provider offers; the top-level `model` decides which one is actually used.
 
 ### 1.3 Configure Program in Dictionary
 
@@ -60,19 +64,20 @@ This restores the original blocking output, identical to previous versions.
 
 ## 3. Disabling Model Reasoning (reasoning_effort)
 
-Reasoning models emit tens of seconds of thinking before the first content token, which looks like a stall during a lookup. If your upstream supports it, disable it per adapter:
+Reasoning models emit tens of seconds of thinking before the first content token, which looks like a stall during a lookup. If your upstream supports it, disable it per provider:
 
 ```yaml
-adapters:
+providers:
   my-gateway:
     url: "https://your-gateway.example.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "your-reasoning-model"
+    models:
+      - "your-reasoning-model"
     reasoning_effort: "none"
 ```
 
 The value is forwarded verbatim; common values are `none` / `minimal` / `low` / `medium` / `high`. **Leave it unset to omit the parameter entirely.**
 
-This is per-adapter rather than a global default because not every upstream accepts the parameter, and some return 400 for unknown fields. Set it only on gateways you have verified.
+This is per-provider rather than a global default because not every upstream accepts the parameter, and some return 400 for unknown fields. Set it only on gateways you have verified.
 
 Measured against one gateway serving `deepseek-flash`: with `none`, reasoning frames dropped from 817 to 0, time to first content went from **9.03s to 1.29s**, and total time from **11.32s to 3.31s**, with the output structure unchanged. On that same gateway `enable_thinking: false` and `thinking: {type: disabled}` had no effect — only `reasoning_effort` worked. Verify against your own upstream.

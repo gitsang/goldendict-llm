@@ -67,8 +67,8 @@ type wordChunkRenderer struct {
 	altDefinitions int
 }
 
-func newWordChunkRenderer(adapter AdapterConfig) *wordChunkRenderer {
-	return &wordChunkRenderer{adapterName: adapter.Name, model: adapter.Model}
+func newWordChunkRenderer(target ProviderTarget) *wordChunkRenderer {
+	return &wordChunkRenderer{adapterName: target.Name, model: target.Model}
 }
 
 func (r *wordChunkRenderer) Render(chunk *WordChunk) (string, error) {

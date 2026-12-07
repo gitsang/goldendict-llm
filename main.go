@@ -12,10 +12,12 @@ import (
 )
 
 type Config struct {
-	Adapter  string
-	Adapters map[string]AdapterConfig
-	Timeout  string `default:"30s"`
-	Stream   bool   `default:"true"`
+	// Model is a "provider/model" reference. Only the first slash separates
+	// the two, since model names may themselves contain slashes.
+	Model     string
+	Providers map[string]ProviderConfig
+	Timeout   string `default:"30s"`
+	Stream    bool   `default:"true"`
 }
 
 var rootCmd = &cobra.Command{
@@ -102,12 +104,11 @@ func run() {
 		fmt.Fprintf(os.Stderr, "streaming unavailable, falling back to blocking output: %v\n", spawnErr)
 	}
 
-	// adapter
-	adapterConfig, ok := c.Adapters[c.Adapter]
-	if !ok {
-		panic(fmt.Errorf("adapter %s not found", c.Adapter))
+	// provider target
+	target, err := c.CurrentTarget()
+	if err != nil {
+		panic(err)
 	}
-	adapterConfig.Name = c.Adapter
 
 	// http client
 	timeout, err := time.ParseDuration(c.Timeout)
@@ -119,7 +120,7 @@ func run() {
 	}
 
 	// translator
-	translator := NewTranslator(adapterConfig,
+	translator := NewTranslator(target,
 		WithHTTPClient(httpClient),
 	)
 

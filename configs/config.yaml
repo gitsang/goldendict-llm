@@ -1,10 +1,17 @@
-adapter: openai
+model: openai/gpt-4o-mini
 
-adapters:
+providers:
   openai:
     url: "https://api.openai.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "gpt-4o-mini"
+    models:
+      - "gpt-4o-mini"
+
+  siliconflow:
+    url: "https://api.siliconflow.cn/v1/chat/completions"
+    token: "your-api-key-here"
+    models:
+      - "Qwen/Qwen2.5-7B-Instruct"
 
   # Reasoning models think for tens of seconds before the first content
   # token. Set reasoning_effort to "none" on upstreams that accept it.
@@ -12,5 +19,6 @@ adapters:
   reasoning-example:
     url: "https://your-gateway.example.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "your-reasoning-model"
+    models:
+      - "your-reasoning-model"
     reasoning_effort: "none"

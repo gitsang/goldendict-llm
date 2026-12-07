@@ -35,13 +35,13 @@ func (t *Translator) streamRequest(reqBody Request, onDelta func(string) error) 
 		return fmt.Errorf("json marshal failed: %v", err)
 	}
 
-	req, err := http.NewRequest("POST", t.adapter.URL, bytes.NewBuffer(reqBodyBytes))
+	req, err := http.NewRequest("POST", t.target.URL, bytes.NewBuffer(reqBodyBytes))
 	if err != nil {
 		return fmt.Errorf("NewRequest failed: %v", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "text/event-stream")
-	req.Header.Set("Authorization", "Bearer "+t.adapter.Token)
+	req.Header.Set("Authorization", "Bearer "+t.target.Token)
 
 	resp, err := t.client.Do(req)
 	if err != nil {

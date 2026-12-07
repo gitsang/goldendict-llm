@@ -118,7 +118,7 @@ func TestReasoningEffortForwardedOnEveryPath(t *testing.T) {
 			defer server.Close()
 
 			translator := NewTranslator(
-				AdapterConfig{Name: "test", Model: "m", URL: server.URL, ReasoningEffort: tc.effort},
+				ProviderTarget{Name: "test", Model: "m", URL: server.URL, ReasoningEffort: tc.effort},
 				WithHTTPClient(server.Client()),
 			)
 			if err := tc.invoke(translator); err != nil {

@@ -14,21 +14,25 @@
 
 ### 1.2 编写配置文件
 
-你可以定义不同的 Adapter 以便通过修改 `adapter` 字段快速切换。
+你可以定义多个 Provider，通过修改 `model` 字段快速切换。`model` 的格式是 `provider/模型名`，**只按第一个 `/` 分割**，因此模型名本身可以带斜杠。
 
 ```yaml
-adapter: siliconflow
+model: siliconflow/Qwen/Qwen2.5-7B-Instruct
 
-adapters:
+providers:
   openai:
     url: "https://api.openai.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "gpt-3.5-turbo"
+    models:
+      - "gpt-3.5-turbo"
   siliconflow:
     url: "https://api.siliconflow.cn/v1/chat/completions"
     token: "your-api-key-here"
-    model: "Qwen/Qwen2.5-7B-Instruct"
+    models:
+      - "Qwen/Qwen2.5-7B-Instruct"
 ```
+
+`models` 列出该 Provider 可用的模型，便于记录与查阅；实际使用哪个由顶层 `model` 决定。
 
 ### 1.3 在词典中配置程序
 
@@ -60,19 +64,20 @@ stream: false
 
 ## 3. 关闭模型思考（reasoning_effort）
 
-思考型模型会先输出几十秒的思考内容再吐正文，在查词场景下表现为长时间「卡住」。若上游支持，可按 adapter 关闭：
+思考型模型会先输出几十秒的思考内容再吐正文，在查词场景下表现为长时间「卡住」。若上游支持，可按 Provider 关闭：
 
 ```yaml
-adapters:
+providers:
   my-gateway:
     url: "https://your-gateway.example.com/v1/chat/completions"
     token: "your-api-key-here"
-    model: "your-reasoning-model"
+    models:
+      - "your-reasoning-model"
     reasoning_effort: "none"
 ```
 
 取值原样透传给上游，常见为 `none` / `minimal` / `low` / `medium` / `high`。**留空则不发送该参数**。
 
-之所以做成 per-adapter 而非全局默认：并非所有上游都认这个参数，部分服务对未知参数直接返回 400。请只在对支持的网关上设置。
+之所以做成 per-provider 而非全局默认：并非所有上游都认这个参数，部分服务对未知参数直接返回 400。请只在对支持的网关上设置。
 
 实测某网关的 `deepseek-flash`：设置 `none` 后思考分片从 817 帧降到 0，首个正文 **9.03s → 1.29s**，总耗时 **11.32s → 3.31s**，输出结构完整性不变。同一网关上 `enable_thinking: false`、`thinking: {type: disabled}` 等写法均无效，只有 `reasoning_effort` 生效——具体以你的上游为准。

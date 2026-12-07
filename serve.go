@@ -34,17 +34,16 @@ func runServe(opts serveOptions) error {
 		return fmt.Errorf("load config failed: %v", err)
 	}
 
-	adapterConfig, ok := c.Adapters[c.Adapter]
-	if !ok {
-		return fmt.Errorf("adapter %s not found", c.Adapter)
+	target, err := c.CurrentTarget()
+	if err != nil {
+		return err
 	}
-	adapterConfig.Name = c.Adapter
 
 	timeout, err := time.ParseDuration(c.Timeout)
 	if err != nil {
 		return fmt.Errorf("invalid timeout: %v", err)
 	}
-	translator := NewTranslator(adapterConfig, WithHTTPClient(&http.Client{Timeout: timeout}))
+	translator := NewTranslator(target, WithHTTPClient(&http.Client{Timeout: timeout}))
 
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

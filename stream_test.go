@@ -81,7 +81,7 @@ func TestConsumeStreamLine(t *testing.T) {
 }
 
 func TestWordChunkRendererNumbering(t *testing.T) {
-	renderer := newWordChunkRenderer(AdapterConfig{Name: "test", Model: "m"})
+	renderer := newWordChunkRenderer(ProviderTarget{Name: "test", Model: "m"})
 	chunks := []WordChunk{
 		{Type: "head", Word: "abandon", PartOfSpeech: "verb"},
 		{Type: "definition", English: "to leave", Chinese: "抛弃"},
@@ -161,7 +161,7 @@ func TestTranslateWordStreamChunks(t *testing.T) {
 	defer server.Close()
 
 	translator := NewTranslator(
-		AdapterConfig{Name: "test", Model: "m", URL: server.URL},
+		ProviderTarget{Name: "test", Model: "m", URL: server.URL},
 		WithHTTPClient(server.Client()),
 	)
 
@@ -198,7 +198,7 @@ func TestTranslateWordStreamFallsBackToSingleJSON(t *testing.T) {
 	defer server.Close()
 
 	translator := NewTranslator(
-		AdapterConfig{Name: "test", Model: "m", URL: server.URL},
+		ProviderTarget{Name: "test", Model: "m", URL: server.URL},
 		WithHTTPClient(server.Client()),
 	)
 
@@ -220,7 +220,7 @@ func TestTranslateSentenceStream(t *testing.T) {
 	defer server.Close()
 
 	translator := NewTranslator(
-		AdapterConfig{Name: "test", Model: "m", URL: server.URL},
+		ProviderTarget{Name: "test", Model: "m", URL: server.URL},
 		WithHTTPClient(server.Client()),
 	)
 

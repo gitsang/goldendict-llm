@@ -40,14 +40,14 @@ func (t *Translator) TranslateWordStream(word string, emit StreamEmitter) error 
 		return fmt.Errorf("RenderUserInputTemplateToString failed: %v", err)
 	}
 	reqBody := Request{
-		Model: t.adapter.Model,
+		Model: t.target.Model,
 		Messages: []Message{
 			{Role: "system", Content: WordStreamPrompt},
 			{Role: "user", Content: renderedUserInput},
 		},
 	}
 
-	renderer := newWordChunkRenderer(t.adapter)
+	renderer := newWordChunkRenderer(t.target)
 	var raw strings.Builder
 	rendered := 0
 
@@ -84,8 +84,8 @@ func (t *Translator) TranslateWordStream(word string, emit StreamEmitter) error 
 			}
 			return fmt.Errorf("no usable word chunks: %v", parseErr)
 		}
-		entry.AdapterName = t.adapter.Name
-		entry.Model = t.adapter.Model
+		entry.AdapterName = t.target.Name
+		entry.Model = t.target.Model
 		entry.Duration = fmt.Sprintf("%.2fs", time.Since(startTime).Seconds())
 		html, err := RenderWordTemplateToString(entry)
 		if err != nil {
@@ -105,8 +105,8 @@ func (t *Translator) TranslateSentenceStream(sentence string, emit StreamEmitter
 
 	var head bytes.Buffer
 	if err := wordChunksTemplate.ExecuteTemplate(&head, "sentenceHead", sentenceHeadView{
-		AdapterName: t.adapter.Name,
-		Model:       t.adapter.Model,
+		AdapterName: t.target.Name,
+		Model:       t.target.Model,
 		Sentence:    sentence,
 	}); err != nil {
 		return err
@@ -119,7 +119,7 @@ func (t *Translator) TranslateSentenceStream(sentence string, emit StreamEmitter
 	// message", so wrapping it with the "# Translate it" instruction header
 	// makes the model translate that header too. Send the bare text.
 	reqBody := Request{
-		Model: t.adapter.Model,
+		Model: t.target.Model,
 		Messages: []Message{
 			{Role: "system", Content: SentencePrompt},
 			{Role: "user", Content: sentence},
