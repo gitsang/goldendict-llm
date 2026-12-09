@@ -72,7 +72,8 @@
     return pump();
   }).catch(function (error) {
     if (error && error.name === 'AbortError') { return; }
-    fail(String(error && error.message ? error.message : error));
+    var message = String(error && error.message ? error.message : error);
+    fail(message + ' — GoldenDict-ng may block local requests; add 127.0.0.1 to the whitelist file (see README).');
   });
 })();
 </script>

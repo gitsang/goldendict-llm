@@ -81,3 +81,14 @@ providers:
 之所以做成 per-provider 而非全局默认：并非所有上游都认这个参数，部分服务对未知参数直接返回 400。请只在对支持的网关上设置。
 
 实测某网关的 `deepseek-flash`：设置 `none` 后思考分片从 817 帧降到 0，首个正文 **9.03s → 1.29s**，总耗时 **11.32s → 3.31s**，输出结构完整性不变。同一网关上 `enable_thinking: false`、`thinking: {type: disabled}` 等写法均无效，只有 `reasoning_effort` 生效——具体以你的上游为准。
+
+## 4. 常见问题
+
+### 文章里显示 "Failed to fetch"
+
+GoldenDict-ng 默认禁止加载其他站点的子资源（"禁止加载外部内容"），插件的流式 `fetch` 请求 `127.0.0.1` 会被拦截。两种解决办法：
+
+1. **加白名单（推荐）**——在 GoldenDict-ng 配置目录（含 `config`、`gd_log.txt` 的那个目录）新建名为 `whitelist` 的文件，写入一行 `127.0.0.1`，重启 GoldenDict-ng。
+2. **关闭该选项**——首选项 → 网络 → 取消勾选"禁止加载外部内容"，重启。
+
+白名单文件只在启动时读取，两种方案都需要重启。排查时可查看 `gd_log.txt`，若出现 `Blocked external link: "http://127.0.0.1:.../events?t=..."` 即为此问题。

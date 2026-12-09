@@ -81,3 +81,14 @@ The value is forwarded verbatim; common values are `none` / `minimal` / `low` / 
 This is per-provider rather than a global default because not every upstream accepts the parameter, and some return 400 for unknown fields. Set it only on gateways you have verified.
 
 Measured against one gateway serving `deepseek-flash`: with `none`, reasoning frames dropped from 817 to 0, time to first content went from **9.03s to 1.29s**, and total time from **11.32s to 3.31s**, with the output structure unchanged. On that same gateway `enable_thinking: false` and `thinking: {type: disabled}` had no effect — only `reasoning_effort` worked. Verify against your own upstream.
+
+## 4. Troubleshooting
+
+### "Failed to fetch" in the article
+
+GoldenDict-ng blocks cross-origin sub-resource requests by default ("Block external content from other sites"), which includes the plugin's streaming `fetch` to `127.0.0.1`. Two fixes:
+
+1. **Whitelist (recommended)** — create a file named `whitelist` in the GoldenDict-ng config folder (the directory containing `config` and `gd_log.txt`), add a line `127.0.0.1`, and restart GoldenDict-ng.
+2. **Disable the option** — Preferences → Network → uncheck the "block external content" option, then restart.
+
+The whitelist file is only read at startup, so a restart is required either way. To diagnose, check `gd_log.txt` for a line like `Blocked external link: "http://127.0.0.1:.../events?t=..."`.
